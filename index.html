@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shaden Land - Childcare Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4A90D9;
+            --primary-dark: #357ABD;
+            --secondary: #5BA3E8;
+            --accent: #FFD93D;
+            --bg: #F0F4F8;
+            --card: #FFFFFF;
+            --text: #2C3E50;
+            --text-light: #7F8C8D;
+            --success: #2ECC71;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --shadow: 0 4px 20px rgba(74, 144, 217, 0.15);
+            --shadow-lg: 0 10px 40px rgba(74, 144, 217, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .login-screen.hidden {
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+
+        .login-logo {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .login-logo i {
+            font-size: 60px;
+            color: var(--primary);
+        }
+
+        .login-title {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .login-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 350px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #E8EDF2;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(74, 144, 217, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #27AE60 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #C0392B 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #E67E22 100%);
+            color: white;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .app-container.active {
+            display: block;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 30px 30px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .header-user i {
+            font-size: 18px;
+        }
+
+        .header-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* Content */
+        .content {
+            padding: 20px;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .action-card:active {
+            transform: scale(0.95);
+        }
+
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 28px;
+            color: white;
+        }
+
+        .action-icon.blue { background: linear-gradient(135deg, #4A90D9, #357ABD); }
+        .action-icon.green { background: linear-gradient(135deg, #2ECC71, #27AE60); }
+        .action-icon.orange { background: linear-gradient(135deg, #F39C12, #E67E22); }
+        .action-icon.purple { background: linear-gradient(135deg, #9B59B6, #8E44AD); }
+
+        .action-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        /* Children List */
+        .children-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .child-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .child-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .child-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .child-name {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .child-details {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .child-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .status-in {
+            background: #D5F5E3;
+            color: #27AE60;
+        }
+
+        .status-out {
+            background: #FADBD8;
+            color: #E74C3C;
+        }
+
+        .child-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .child-actions .btn {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px 30px 0 0;
+            padding: 30px;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #E8EDF2;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(74, 144, 217, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Attendance Log */
+        .log-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .log-item {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 15px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .log-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .log-icon.in {
+            background: #D5F5E3;
+            color: #27AE60;
+        }
+
+        .log-icon.out {
+            background: #FADBD8;
+            color: #E74C3C;
+        }
+
+        .log-info {
+            flex: 1;
+        }
+
+        .log-name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .log-time {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .log-type {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .log-type.in {
+            background: #D5F5E3;
+            color: #27AE60;
+        }
+
+        .log-type.out {
+            background: #FADBD8;
+            color: #E74C3C;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 10px 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            color: var(--text-light);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 22px;
+        }
+
+        .nav-item span {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            background: transparent;
+        }
+
+        .search-bar i {
+            color: var(--text-light);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            color: #D0D8E0;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            z-index: 10000;
+            transition: transform 0.3s;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: slideUp 0.4s ease-out;
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+        /* Page sections */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* Child detail view */
+        .detail-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .detail-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 15px;
+        }
+
+        .detail-name {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .detail-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-info-box {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .detail-info-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .detail-info-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 12px 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .history-time {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .history-badge {
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-logo">
+            <i class="fas fa-child"></i>
+        </div>
+        <div class="login-title">Shaden Land</div>
+        <div class="login-subtitle">Childcare Management System</div>
+        <div class="login-card">
+            <div class="input-group">
+                <label>Username</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginUser" placeholder="Enter username" value="admin">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPass" placeholder="Enter password" value="1234">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="doLogin()">
+                <i class="fas fa-sign-in-alt"></i>
+                Login
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+
+        <!-- Header -->
+        <div class="app-header">
+            <div class="header-top">
+                <div class="header-title">Shaden Land</div>
+                <div class="header-user">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="currentUser">Admin</span>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="statTotal">0</div>
+                    <div class="stat-label">Total Kids</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statIn">0</div>
+                    <div class="stat-label">Checked In</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statOut">0</div>
+                    <div class="stat-label">Checked Out</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pages -->
+        <div class="content">
+
+            <!-- Dashboard Page -->
+            <div class="page active" id="pageDashboard">
+                <div class="quick-actions">
+                    <div class="action-card" onclick="openModal('addChildModal')">
+                        <div class="action-icon blue">
+                            <i class="fas fa-plus"></i>
+                        </div>
+                        <div class="action-title">Add Child</div>
+                    </div>
+                    <div class="action-card" onclick="showPage('attendance')">
+                        <div class="action-icon green">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="action-title">Attendance</div>
+                    </div>
+                    <div class="action-card" onclick="showPage('children')">
+                        <div class="action-icon orange">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="action-title">All Children</div>
+                    </div>
+                    <div class="action-card" onclick="showPage('reports')">
+                        <div class="action-icon purple">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="action-title">Reports</div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <i class="fas fa-clock"></i>
+                    Recent Activity
+                </div>
+                <div class="log-list" id="recentLogs">
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <h3>No recent activity</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Children Page -->
+            <div class="page" id="pageChildren">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchChildren" placeholder="Search children..." oninput="filterChildren()">
+                </div>
+                <div class="section-title">
+                    <i class="fas fa-users"></i>
+                    All Children
+                </div>
+                <div class="children-grid" id="childrenList"></div>
+            </div>
+
+            <!-- Attendance Page -->
+            <div class="page" id="pageAttendance">
+                <div class="section-title">
+                    <i class="fas fa-clipboard-check"></i>
+                    Today's Attendance
+                </div>
+                <div class="children-grid" id="attendanceList"></div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="pageReports">
+                <div class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Attendance Log
+                </div>
+                <div class="log-list" id="fullLogs"></div>
+            </div>
+
+            <!-- Child Detail Page -->
+            <div class="page" id="pageDetail">
+                <div class="detail-header">
+                    <div class="detail-avatar" id="detailAvatar">👶</div>
+                    <div class="detail-name" id="detailName">-</div>
+                </div>
+                <div class="detail-info-grid">
+                    <div class="detail-info-box">
+                        <div class="detail-info-label">Age</div>
+                        <div class="detail-info-value" id="detailAge">-</div>
+                    </div>
+                    <div class="detail-info-box">
+                        <div class="detail-info-label">Parent</div>
+                        <div class="detail-info-value" id="detailParent">-</div>
+                    </div>
+                    <div class="detail-info-box">
+                        <div class="detail-info-label">Phone</div>
+                        <div class="detail-info-value" id="detailPhone">-</div>
+                    </div>
+                    <div class="detail-info-box">
+                        <div class="detail-info-label">Status</div>
+                        <div class="detail-info-value" id="detailStatus">-</div>
+                    </div>
+                </div>
+                <div class="section-title">
+                    <i class="fas fa-history"></i>
+                    History
+                </div>
+                <div class="history-list" id="detailHistory"></div>
+                <div style="height: 20px;"></div>
+                <button class="btn btn-primary" onclick="showPage('children')">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to List
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottomNav" style="display:none;">
+        <button class="nav-item active" onclick="showPage('dashboard')">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" onclick="showPage('children')">
+            <i class="fas fa-users"></i>
+            <span>Kids</span>
+        </button>
+        <button class="nav-item" onclick="showPage('attendance')">
+            <i class="fas fa-clipboard-check"></i>
+            <span>Check</span>
+        </button>
+        <button class="nav-item" onclick="showPage('reports')">
+            <i class="fas fa-chart-bar"></i>
+            <span>Logs</span>
+        </button>
+    </div>
+
+    <!-- Add Child Modal -->
+    <div class="modal-overlay" id="addChildModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Add New Child</div>
+                <button class="modal-close" onclick="closeModal('addChildModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="childName" placeholder="Enter child's name">
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="childAge" placeholder="Enter age" min="0" max="12">
+            </div>
+            <div class="form-group">
+                <label>Parent Name</label>
+                <input type="text" id="parentName" placeholder="Enter parent's name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="parentPhone" placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+                <label>Notes (Allergies, etc.)</label>
+                <textarea id="childNotes" placeholder="Any special notes..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="addChild()">
+                <i class="fas fa-plus"></i>
+                Add Child
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let children = JSON.parse(localStorage.getItem('shaden_children')) || [];
+        let logs = JSON.parse(localStorage.getItem('shaden_logs')) || [];
+        let currentPage = 'dashboard';
+
+        // Demo Data
+        if (children.length === 0) {
+            children = [
+                { id: 1, name: 'Ahmad Khalid', age: 4, parent: 'Khalid Al-Rashid', phone: '050-123-4567', notes: 'Allergic to peanuts', status: 'out', avatar: '👦' },
+                { id: 2, name: 'Sara Mohammed', age: 3, parent: 'Mohammed Al-Ali', phone: '050-234-5678', notes: '', status: 'in', avatar: '👧' },
+                { id: 3, name: 'Omar Faisal', age: 5, parent: 'Faisal Al-Harbi', phone: '050-345-6789', notes: 'Needs afternoon nap', status: 'out', avatar: '👦' },
+                { id: 4, name: 'Lina Abdullah', age: 2, parent: 'Abdullah Al-Saud', phone: '050-456-7890', notes: '', status: 'in', avatar: '👧' },
+                { id: 5, name: 'Youssef Tariq', age: 4, parent: 'Tariq Al-Amri', phone: '050-567-8901', notes: 'Lactose intolerant', status: 'out', avatar: '👦' }
+            ];
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('shaden_children', JSON.stringify(children));
+            localStorage.setItem('shaden_logs', JSON.stringify(logs));
+        }
+
+        // Login
+        function doLogin() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+
+            if (user && pass) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.add('active');
+                document.getElementById('bottomNav').style.display = 'grid';
+                document.getElementById('currentUser').textContent = user;
+                showToast('Welcome to Shaden Land! 🎉', 'success');
+                updateStats();
+                renderAll();
+            } else {
+                showToast('Please enter username and password', 'error');
+            }
+        }
+
+        // Navigation
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById('page' + page.charAt(0).toUpperCase() + page.slice(1)).classList.add('active');
+            currentPage = page;
+
+            const navMap = { dashboard: 0, children: 1, attendance: 2, reports: 3 };
+            if (navMap[page] !== undefined) {
+                document.querySelectorAll('.nav-item')[navMap[page]].classList.add('active');
+            }
+
+            renderAll();
+            window.scrollTo(0, 0);
+        }
+
+        // Modal
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Add Child
+        function addChild() {
+            const name = document.getElementById('childName').value;
+            const age = document.getElementById('childAge').value;
+            const parent = document.getElementById('parentName').value;
+            const phone = document.getElementById('parentPhone').value;
+            const notes = document.getElementById('childNotes').value;
+
+            if (!name || !age || !parent) {
+                showToast('Please fill required fields', 'error');
+                return;
+            }
+
+            const avatars = ['👶', '👦', '👧', '🧒', '👩‍🦱'];
+            const newChild = {
+                id: Date.now(),
+                name,
+                age: parseInt(age),
+                parent,
+                phone,
+                notes,
+                status: 'out',
+                avatar: avatars[Math.floor(Math.random() * avatars.length)]
+            };
+
+            children.push(newChild);
+            saveData();
+
+            document.getElementById('childName').value = '';
+            document.getElementById('childAge').value = '';
+            document.getElementById('parentName').value = '';
+            document.getElementById('parentPhone').value = '';
+            document.getElementById('childNotes').value = '';
+
+            closeModal('addChildModal');
+            showToast('Child added successfully! 🎉', 'success');
+            updateStats();
+            renderAll();
+        }
+
+        // Check In/Out
+        function checkInOut(id, action) {
+            const child = children.find(c => c.id === id);
+            if (!child) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            child.status = action === 'in' ? 'in' : 'out';
+
+            logs.unshift({
+                id: Date.now(),
+                childId: id,
+                childName: child.name,
+                action,
+                time: timeStr,
+                date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                timestamp: now.getTime()
+            });
+
+            saveData();
+            updateStats();
+            renderAll();
+
+            const msg = action === 'in' ? `${child.name} checked in! ✅` : `${child.name} checked out! 👋`;
+            showToast(msg, 'success');
+        }
+
+        // View Detail
+        function viewDetail(id) {
+            const child = children.find(c => c.id === id);
+            if (!child) return;
+
+            document.getElementById('detailAvatar').textContent = child.avatar;
+            document.getElementById('detailName').textContent = child.name;
+            document.getElementById('detailAge').textContent = child.age + ' years';
+            document.getElementById('detailParent').textContent = child.parent;
+            document.getElementById('detailPhone').textContent = child.phone || 'N/A';
+            document.getElementById('detailStatus').textContent = child.status === 'in' ? 'Checked In' : 'Checked Out';
+            document.getElementById('detailStatus').style.color = child.status === 'in' ? '#27AE60' : '#E74C3C';
+
+            const childLogs = logs.filter(l => l.childId === id);
+            const historyHtml = childLogs.length ? childLogs.map(l => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-date">${l.date}</div>
+                        <div class="history-time">${l.time}</div>
+                    </div>
+                    <div class="history-badge ${l.action}">${l.action === 'in' ? 'IN' : 'OUT'}</div>
+                </div>
+            `).join('') : '<div class="empty-state"><i class="fas fa-history"></i><h3>No history yet</h3></div>';
+
+            document.getElementById('detailHistory').innerHTML = historyHtml;
+            showPage('detail');
+        }
+
+        // Delete Child
+        function deleteChild(id) {
+            if (!confirm('Are you sure you want to remove this child?')) return;
+            children = children.filter(c => c.id !== id);
+            logs = logs.filter(l => l.childId !== id);
+            saveData();
+            updateStats();
+            renderAll();
+            showToast('Child removed', 'success');
+        }
+
+        // Render Functions
+        function renderAll() {
+            renderChildren();
+            renderAttendance();
+            renderLogs();
+            renderRecentLogs();
+        }
+
+        function renderChildren() {
+            const list = document.getElementById('childrenList');
+            const search = document.getElementById('searchChildren')?.value?.toLowerCase() || '';
+
+            let filtered = children;
+            if (search) {
+                filtered = children.filter(c => c.name.toLowerCase().includes(search) || c.parent.toLowerCase().includes(search));
+            }
+
+            if (!filtered.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><h3>No children found</h3></div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(child => `
+                <div class="child-card animate-in">
+                    <div class="child-avatar">${child.avatar}</div>
+                    <div class="child-info">
+                        <div class="child-name">${child.name}</div>
+                        <div class="child-details">${child.age} years • ${child.parent}</div>
+                    </div>
+                    <div class="child-status ${child.status === 'in' ? 'status-in' : 'status-out'}">${child.status === 'in' ? 'IN' : 'OUT'}</div>
+                    <div style="display:flex;flex-direction:column;gap:5px;">
+                        <button class="btn btn-primary" style="padding:8px 12px;font-size:12px;" onclick="viewDetail(${child.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-danger" style="padding:8px 12px;font-size:12px;" onclick="deleteChild(${child.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAttendance() {
+            const list = document.getElementById('attendanceList');
+            if (!children.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><h3>No children registered</h3></div>';
+                return;
+            }
+
+            list.innerHTML = children.map(child => `
+                <div class="child-card animate-in">
+                    <div class="child-avatar">${child.avatar}</div>
+                    <div class="child-info">
+                        <div class="child-name">${child.name}</div>
+                        <div class="child-details">${child.age} years</div>
+                    </div>
+                    <div class="child-status ${child.status === 'in' ? 'status-in' : 'status-out'}">${child.status === 'in' ? 'IN' : 'OUT'}</div>
+                    <div class="child-actions">
+                        ${child.status === 'out' 
+                            ? `<button class="btn btn-success" onclick="checkInOut(${child.id}, 'in')"><i class="fas fa-sign-in-alt"></i> Check In</button>`
+                            : `<button class="btn btn-danger" onclick="checkInOut(${child.id}, 'out')"><i class="fas fa-sign-out-alt"></i> Check Out</button>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLogs() {
+            const list = document.getElementById('fullLogs');
+            if (!logs.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><h3>No logs yet</h3></div>';
+                return;
+            }
+
+            list.innerHTML = logs.slice(0, 50).map(log => `
+                <div class="log-item animate-in">
+                    <div class="log-icon ${log.action}">
+                        <i class="fas fa-${log.action === 'in' ? 'sign-in-alt' : 'sign-out-alt'}"></i>
+                    </div>
+                    <div class="log-info">
+                        <div class="log-name">${log.childName}</div>
+                        <div class="log-time">${log.date} at ${log.time}</div>
+                    </div>
+                    <div class="log-type ${log.action}">${log.action === 'in' ? 'CHECK IN' : 'CHECK OUT'}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderRecentLogs() {
+            const list = document.getElementById('recentLogs');
+            const recent = logs.slice(0, 5);
+
+            if (!recent.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><h3>No recent activity</h3></div>';
+                return;
+            }
+
+            list.innerHTML = recent.map(log => `
+                <div class="log-item animate-in">
+                    <div class="log-icon ${log.action}">
+                        <i class="fas fa-${log.action === 'in' ? 'sign-in-alt' : 'sign-out-alt'}"></i>
+                    </div>
+                    <div class="log-info">
+                        <div class="log-name">${log.childName}</div>
+                        <div class="log-time">${log.time} • ${log.date}</div>
+                    </div>
+                    <div class="log-type ${log.action}">${log.action === 'in' ? 'IN' : 'OUT'}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterChildren() {
+            renderChildren();
+        }
+
+        function updateStats() {
+            const total = children.length;
+            const checkedIn = children.filter(c => c.status === 'in').length;
+            const checkedOut = children.filter(c => c.status === 'out').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statIn').textContent = checkedIn;
+            document.getElementById('statOut').textContent = checkedOut;
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('active');
+            });
+        });
+
+        // Enter key on login
+        document.getElementById('loginPass').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') doLogin();
+        });
+    </script>
+</body>
+</html>
